@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BBM 羽球社</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BBM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+html,body{margin:0;height:100%;background:#fff;overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;padding-top:env(safe-area-inset-top);box-sizing:border-box;background:#fff}
+#splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font:600 15px -apple-system,"Noto Sans TC",sans-serif;color:#888;background:#fff;transition:opacity .3s}
+#splash img{width:84px;height:84px;border-radius:20px}
+#splash.off{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="splash"><img src="icon-192.png" alt=""><span>BBM 羽球社 載入中…</span></div>
+<script>
+/* ↓↓↓ 只要改這一行：貼上 Apps Script「網頁應用程式」網址 ↓↓↓ */
+const APP = 'https://script.google.com/macros/s/AKfycbxAONfwHOHc_LYc2vwZ5ZeIsU4YncoGOtS6p0jgYzX77ZSags63X1zLQU-hw3Or69Y4/exec';
+/* ↑↑↑ ---------------------------------------------------- ↑↑↑ */
+
+// LINE 登入回來時網址會帶 ?code=…&state=…，轉交給 app 處理
+const q = new URLSearchParams(location.search), pass = new URLSearchParams();
+['code', 'state', 'error', 'error_description'].forEach(k => { if (q.has(k)) pass.set(k, q.get(k)); });
+if ([...pass.keys()].length) history.replaceState(null, '', location.pathname);
+const f = document.createElement('iframe');
+f.src = APP + (pass.toString() ? '?' + pass : '');
+f.allow = 'clipboard-write';
+f.onload = () => document.getElementById('splash').classList.add('off');
+document.body.appendChild(f);
+setTimeout(() => document.getElementById('splash').classList.add('off'), 8000);
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
