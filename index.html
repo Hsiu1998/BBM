@@ -30,7 +30,7 @@ h1{font-size:26px;margin:18px 0 4px;letter-spacing:.06em}
 </head>
 <body>
 <main>
-  <img class="logo" src="icon-192.png" alt="">
+  <img class="logo" id="logo" src="icon-192.png?v=2" alt="">
   <h1>BBM 羽球社</h1>
   <p class="sub">報名・排點・算帳</p>
   <a class="go" id="go" href="#">開啟 BBM</a>
@@ -86,7 +86,14 @@ if (pushKey && vapid) {
   }
 }
 // 從桌面圖示打開、或 LINE 登入回來 → 直接進 app
-else if (standalone || pass.toString()) location.replace(target);
+else if (standalone || pass.toString()) {
+  // 先讓 LOGO 顯示出來再進 app（最多等 1.2 秒）
+  $('go').textContent = '開啟中…';
+  let gone = false; const goApp = () => { if (!gone) { gone = true; setTimeout(() => location.replace(target), 350); } };
+  const img = $('logo');
+  if (img.complete && img.naturalWidth) goApp(); else { img.onload = goApp; img.onerror = goApp; }
+  setTimeout(goApp, 1200);
+}
 else if (/ Line\//i.test(ua)) {
   // LINE 內建瀏覽器：加上 openExternalBrowser=1 會改用手機預設瀏覽器開啟
   show('line'); $('ext').href = location.origin + location.pathname + '?openExternalBrowser=1';
