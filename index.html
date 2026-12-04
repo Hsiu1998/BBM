@@ -121,9 +121,10 @@ $('pushBtn').onclick = async () => {
       const r = await fetch(SUBAPP + '?sub=1&k=' + encodeURIComponent(pushKey) + '&ep=' + encodeURIComponent(sub.endpoint) + '&ua=' + dev);
       res = (await r.text()).trim();
     } catch (e) {
-      // 讀不到回應時改用另一種方式送出
-      await fetch(SUBAPP, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ k: pushKey, endpoint: sub.endpoint, ua: dev }) });
-      res = 'sent';
+      // 讀不到回應（例如手機登入了多個 Google 帳號）：直接打開登記網址，由 BBM 顯示結果
+      msg.textContent = '登記中，請稍候…';
+      location.href = SUBAPP + '?sub=1&back=1&k=' + encodeURIComponent(pushKey) + '&ep=' + encodeURIComponent(sub.endpoint) + '&ua=' + dev;
+      return;
     }
     if (res === 'bad key') throw new Error('登記失敗：通知金鑰不符。請回 BBM 重新整理（往下拉），再從「我的」按一次「加入 BBM羽球社 通知」。');
     if (res === 'no keys') throw new Error('登記失敗：管理者還沒完成通知設定（Apps Script 要先執行 authorizePush）。');
