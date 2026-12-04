@@ -65,7 +65,11 @@ const APP = 'https://script.google.com/macros/s/AKfycbxAONfwHOHc_LYc2vwZ5ZeIsU4Y
 
 const q = new URLSearchParams(location.search), pass = new URLSearchParams();
 ['code', 'state', 'error', 'error_description'].forEach(k => { if (q.has(k)) pass.set(k, q.get(k)); });
-const target = APP + (pass.toString() ? '?' + pass : '');
+// 每支手機一組裝置碼，存在這個網站（iPhone 主畫面 App 滑掉也會留著），用來記住 LINE 登入
+let DEV = '';
+try { DEV = localStorage.getItem('bbmDev') || ''; if (!/^[a-f0-9]{32}$/.test(DEV)) { DEV = Array.from(crypto.getRandomValues(new Uint8Array(16)), b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('bbmDev', DEV); } } catch (e) { DEV = ''; }
+const fwd = new URLSearchParams(pass); if (DEV) fwd.set('d', DEV);
+const target = APP + (fwd.toString() ? '?' + fwd : '');
 const ua = navigator.userAgent;
 const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
 const $ = id => document.getElementById(id), show = id => $(id).classList.remove('hide');
