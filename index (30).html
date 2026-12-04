@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>BBM 羽球社</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BBM">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#fff;color:#111;font:16px/1.6 -apple-system,"PingFang TC","Noto Sans TC",sans-serif;display:flex;justify-content:center}
+main{width:100%;max-width:420px;padding:56px 24px 40px;text-align:center}
+.logo{width:96px;height:96px;border-radius:24px;box-shadow:0 6px 24px rgba(0,0,0,.1)}
+h1{font-size:26px;margin:18px 0 4px;letter-spacing:.06em}
+.sub{color:#888;margin:0 0 28px}
+.go{display:block;background:#111;color:#fff;text-decoration:none;border:0;border-radius:99px;padding:16px;font-size:17px;font-weight:600;width:100%;cursor:pointer}
+.card{background:#f5f5f3;border-radius:20px;padding:18px 20px;margin-top:22px;text-align:left}
+.card b{display:block;margin-bottom:8px}
+.card ol{margin:0;padding-left:22px}.card li{margin:4px 0}
+.warn{background:#fff4e0;color:#8a4b00}
+.hide{display:none}
+#ins{margin-top:12px;background:#fff;color:#111;border:1.5px solid #111}
+</style>
+</head>
+<body>
+<main>
+  <img class="logo" src="icon-192.png" alt="">
+  <h1>BBM 羽球社</h1>
+  <p class="sub">報名・排點・算帳</p>
+  <a class="go" id="go" href="#">開啟 BBM</a>
+  <button class="go hide" id="ins">安裝到手機桌面</button>
+
+  <div class="card warn hide" id="line">
+    <b>請先用瀏覽器打開</b>
+    在 LINE 裡沒辦法加到桌面，點下面的按鈕會改用瀏覽器開啟。
+    <a class="go" id="ext" href="#" style="margin-top:12px">用瀏覽器開啟</a>
+  </div>
+  <div class="card hide" id="ios">
+    <b>加到 iPhone 桌面（只要做一次）</b>
+    <ol><li>按 Safari 下方的「分享」按鈕（方框加向上箭頭）</li><li>往下滑，選「加入主畫面」</li><li>按右上角「新增」</li></ol>
+    之後從桌面的 BBM 圖示打開就好。
+  </div>
+  <div class="card hide" id="push">
+    <b>🔔 加入 BBM羽球社 通知</b>
+    <div id="pushMsg">開團、要付款、明天要打球時，手機會直接跳通知。按下面的按鈕，再按「允許」。</div>
+    <button class="go" id="pushBtn" style="margin-top:12px">加入 BBM羽球社 通知</button>
+    <a class="go hide" id="pushBack" href="#" style="margin-top:10px;background:#fff;color:#111;border:1.5px solid #111">回到 BBM</a>
+  </div>
+  <div class="card hide" id="android">
+    <b>加到手機桌面（只要做一次）</b>
+    <ol><li>按 Chrome 右上角「⋮」</li><li>選「安裝應用程式」或「加到主畫面」</li></ol>
+    之後從桌面的 BBM 圖示打開就好。
+  </div>
+</main>
+<script>
+/* ↓↓↓ Apps Script「網頁應用程式」網址 ↓↓↓ */
+const APP = 'https://script.google.com/macros/s/AKfycbxAONfwHOHc_LYc2vwZ5ZeIsU4YncoGOtS6p0jgYzX77ZSags63X1zLQU-hw3Or69Y4/exec';
+/* ↑↑↑ ------------------------------ ↑↑↑ */
+
+const q = new URLSearchParams(location.search), pass = new URLSearchParams();
+['code', 'state', 'error', 'error_description'].forEach(k => { if (q.has(k)) pass.set(k, q.get(k)); });
+const target = APP + (pass.toString() ? '?' + pass : '');
+const ua = navigator.userAgent;
+const standalone = navigator.standalone || matchMedia('(display-mode: standalone)').matches;
+const $ = id => document.getElementById(id), show = id => $(id).classList.remove('hide');
+$('go').href = target;
+
+const pushKey = q.get('push'), vapid = q.get('vk');
+const SUBAPP = /^https:\/\/script\.google\.com\/[\w\/.-]+\/exec$/.test(q.get('ap') || '') ? q.get('ap') : APP;   // 用 app 自己帶來的網址，避免部署網址不同
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+// 從 app 按「開啟通知」過來：留在這頁讓他按允許
+if (pushKey && vapid) {
+  $('go').classList.add('hide'); show('push'); $('pushBack').href = SUBAPP;
+  if (isIOS && !standalone) {
+    $('pushMsg').textContent = 'iPhone 要先照上面的步驟加入主畫面，從桌面的 BBM 圖示打開，再到「我的」按「加入 BBM羽球社 通知」。';
+    $('pushBtn').classList.add('hide'); show('ios');
+  } else if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+    $('pushMsg').textContent = '這支手機的瀏覽器不支援通知。iPhone 請更新到 iOS 16.4 以上並從主畫面打開；Android 請用 Chrome。';
+    $('pushBtn').classList.add('hide');
+  }
+}
+// 從桌面圖示打開、或 LINE 登入回來 → 直接進 app
+else if (standalone || pass.toString()) location.replace(target);
+else if (/ Line\//i.test(ua)) {
+  // LINE 內建瀏覽器：加上 openExternalBrowser=1 會改用手機預設瀏覽器開啟
+  show('line'); $('ext').href = location.origin + location.pathname + '?openExternalBrowser=1';
+} else if (/iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) show('ios');
+else if (/Android/.test(ua)) show('android');
+
+// Android Chrome：可以直接跳出安裝視窗
+let prompt = null;
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; show('ins'); });
+$('ins').onclick = async () => { if (!prompt) return; prompt.prompt(); await prompt.userChoice; prompt = null; $('ins').classList.add('hide'); };
+
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+const b64 = s => { s = s.replace(/-/g, '+').replace(/_/g, '/'); const r = atob(s + '='.repeat((4 - s.length % 4) % 4)); return Uint8Array.from(r, c => c.charCodeAt(0)); };
+$('pushBtn').onclick = async () => {
+  const btn = $('pushBtn'), msg = $('pushMsg');
+  btn.disabled = true; btn.textContent = '設定中…';
+  try {
+    const perm = await Notification.requestPermission();
+    if (perm !== 'granted') throw new Error(isIOS ? '沒有允許通知。請到 iPhone「設定 → 通知 → BBM」打開，再回來按一次。' : '沒有允許通知。請在瀏覽器網址列左邊的設定裡打開通知，再按一次。');
+    const reg = await navigator.serviceWorker.ready;
+    let sub = await reg.pushManager.getSubscription();
+    if (sub) { const k = sub.options && sub.options.applicationServerKey; if (k && btoa(String.fromCharCode(...new Uint8Array(k))).replace(/=+$/, '') !== btoa(String.fromCharCode(...b64(vapid))).replace(/=+$/, '')) { await sub.unsubscribe(); sub = null; } }
+    if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64(vapid) });
+    // 記住這支手機的 ID 和 app 網址，給背景收通知用
+    const h = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sub.endpoint))).slice(0, 12);
+    const id = [...h].map(x => x.toString(16).padStart(2, '0')).join('');
+    const c = await caches.open('bbm-meta'); await c.put('/sub', new Response(id)); await c.put('/app', new Response(SUBAPP));
+    const dev = isIOS ? 'iPhone' : /Android/.test(ua) ? 'Android' : 'Browser';
+    let res = '';
+    try {
+      const r = await fetch(SUBAPP + '?sub=1&k=' + encodeURIComponent(pushKey) + '&ep=' + encodeURIComponent(sub.endpoint) + '&ua=' + dev);
+      res = (await r.text()).trim();
+    } catch (e) {
+      // 讀不到回應時改用另一種方式送出
+      await fetch(SUBAPP, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ k: pushKey, endpoint: sub.endpoint, ua: dev }) });
+      res = 'sent';
+    }
+    if (res === 'bad key') throw new Error('登記失敗：通知金鑰不符。請回 BBM 重新整理（往下拉），再從「我的」按一次「加入 BBM羽球社 通知」。');
+    if (res === 'no keys') throw new Error('登記失敗：管理者還沒完成通知設定（Apps Script 要先執行 authorizePush）。');
+    if (res !== 'ok' && res !== 'sent') throw new Error('登記失敗（' + res.slice(0, 60) + '）。請截圖給管理者。');
+    msg.innerHTML = res === 'ok' ? '✅ 已加入 BBM羽球社 通知！幾秒內會收到一則測試通知。' : '✅ 已送出登記。幾秒內應該會收到測試通知；回 BBM「我的」看看有沒有顯示「已開啟」。';
+    btn.classList.add('hide'); show('pushBack');
+    setTimeout(() => location.replace(SUBAPP), 2500);   // 自動回到 BBM
+  } catch (e) {
+    msg.textContent = e.message || '開啟失敗，請再試一次'; btn.disabled = false; btn.textContent = '再試一次';
+  }
+};
+// 已經允許過通知的手機：不用再按，直接登記
+if (pushKey && vapid && 'Notification' in window && Notification.permission === 'granted' && !$('pushBtn').classList.contains('hide')) $('pushBtn').click();
+</script>
+</body>
+</html>
